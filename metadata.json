@@ -1,0 +1,6 @@
+{
+  "name": "RaihanX Store",
+  "description": "RaihanX Store Android application marketplace with role-protected Admin Control Center, App Upload Studio, Visual Store Editor, licensing, and reviews.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

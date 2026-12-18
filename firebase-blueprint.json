@@ -1,0 +1,568 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account and marketplace profile with server-enforced role isolation.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "format": "email", "description": "Verified Google email" },
+        "displayName": { "type": "string", "description": "Public display name" },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL" },
+        "role": { "type": "string", "enum": ["user", "admin"], "description": "Role enforced by Firestore rules" },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"], "description": "Account standing" },
+        "totalSpentInr": { "type": "number", "description": "Cumulative verified spend in INR" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["uid", "email", "displayName", "role", "accountStatus", "totalSpentInr", "createdAt", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Permanent full administrator role registry restricted to authorized admin emails.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["full_admin"] },
+        "permissions": { "type": "array" },
+        "assignedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "permissions", "assignedAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Marketplace application category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "slug": { "type": "string" },
+        "iconName": { "type": "string" },
+        "accentHex": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "iconName", "accentHex", "sortOrder", "active", "createdAt", "updatedAt"]
+    },
+    "Application": {
+      "title": "Application",
+      "description": "Android application listing in RaihanX Store.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "packageName": { "type": "string" },
+        "shortDescription": { "type": "string" },
+        "fullDescription": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "developerName": { "type": "string" },
+        "iconResKey": { "type": "string" },
+        "iconUrl": { "type": "string" },
+        "coverUrl": { "type": "string" },
+        "bannerUrl": { "type": "string" },
+        "featureGraphicUrl": { "type": "string" },
+        "accentColorHex": { "type": "string" },
+        "screenshots": { "type": "array" },
+        "versionName": { "type": "string" },
+        "versionCode": { "type": "integer" },
+        "fileSizeBytes": { "type": "integer" },
+        "minAndroidVersion": { "type": "string" },
+        "signingCertSha256": { "type": "string" },
+        "apkDownloadUrl": { "type": "string" },
+        "apkChecksumSha256": { "type": "string" },
+        "permissionsList": { "type": "array" },
+        "changelog": { "type": "string" },
+        "pricingModel": { "type": "string", "enum": ["free", "paid", "monthly_sub", "yearly_sub"] },
+        "priceInr": { "type": "number" },
+        "discountPercent": { "type": "integer" },
+        "status": { "type": "string", "enum": ["draft", "pending", "scheduled", "published", "unpublished"] },
+        "featured": { "type": "boolean" },
+        "editorsChoice": { "type": "boolean" },
+        "trending": { "type": "boolean" },
+        "recommended": { "type": "boolean" },
+        "scheduledPublishAt": { "type": "string", "format": "date-time" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "downloadCount": { "type": "integer" },
+        "averageRating": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "purchaseCount": { "type": "integer" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name", "packageName", "shortDescription", "fullDescription",
+        "categoryId", "categoryName", "developerName", "iconResKey", "accentColorHex",
+        "screenshots", "versionName", "versionCode", "fileSizeBytes", "minAndroidVersion",
+        "signingCertSha256", "apkChecksumSha256", "permissionsList", "changelog",
+        "pricingModel", "priceInr", "discountPercent", "status",
+        "featured", "editorsChoice", "trending", "recommended",
+        "downloadCount", "averageRating", "reviewCount", "purchaseCount",
+        "createdByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "AppVersion": {
+      "title": "AppVersion",
+      "description": "Immutable release history entry for an application APK.",
+      "type": "object",
+      "properties": {
+        "appId": { "type": "string" },
+        "packageName": { "type": "string" },
+        "versionName": { "type": "string" },
+        "versionCode": { "type": "integer" },
+        "fileSizeBytes": { "type": "integer" },
+        "minAndroidVersion": { "type": "string" },
+        "signingCertSha256": { "type": "string" },
+        "apkChecksumSha256": { "type": "string" },
+        "apkDownloadUrl": { "type": "string" },
+        "changelog": { "type": "string" },
+        "active": { "type": "boolean" },
+        "publishedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "appId", "packageName", "versionName", "versionCode", "fileSizeBytes",
+        "minAndroidVersion", "signingCertSha256", "apkChecksumSha256", "changelog",
+        "active", "publishedByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Genuine user rating and review with admin moderation and reply support.",
+      "type": "object",
+      "properties": {
+        "appId": { "type": "string" },
+        "appName": { "type": "string" },
+        "userId": { "type": "string" },
+        "userDisplayName": { "type": "string" },
+        "rating": { "type": "integer" },
+        "title": { "type": "string" },
+        "comment": { "type": "string" },
+        "moderationStatus": { "type": "string", "enum": ["approved", "flagged", "spam_removed"] },
+        "adminReply": { "type": "string" },
+        "adminRepliedBy": { "type": "string" },
+        "helpfulCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appId", "appName", "userId", "userDisplayName", "rating", "title", "comment", "moderationStatus", "helpfulCount", "createdAt", "updatedAt"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Promotional store banner configured in Visual Store Editor.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "ctaLabel": { "type": "string" },
+        "targetAppId": { "type": "string" },
+        "targetCategory": { "type": "string" },
+        "artworkKey": { "type": "string" },
+        "gradientStartHex": { "type": "string" },
+        "gradientEndHex": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subtitle", "ctaLabel", "artworkKey", "gradientStartHex", "gradientEndHex", "sortOrder", "active", "createdAt", "updatedAt"]
+    },
+    "StoreCollection": {
+      "title": "StoreCollection",
+      "description": "Curated promotional collection of apps.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "sectionType": { "type": "string" },
+        "appIds": { "type": "array" },
+        "sortOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subtitle", "sectionType", "appIds", "sortOrder", "active", "createdAt", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Live visual storefront design and layout configuration.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "themeMode": { "type": "string", "enum": ["system", "light", "dark"] },
+        "primaryColorHex": { "type": "string" },
+        "secondaryColorHex": { "type": "string" },
+        "gradientStartHex": { "type": "string" },
+        "gradientEndHex": { "type": "string" },
+        "cardCornerRadiusDp": { "type": "integer" },
+        "cardStyle": { "type": "string", "enum": ["elevated", "glass", "outlined"] },
+        "fontScaleLabel": { "type": "string", "enum": ["compact", "standard", "editorial"] },
+        "sectionOrder": { "type": "array" },
+        "showHeroBanner": { "type": "boolean" },
+        "showCategoriesRow": { "type": "boolean" },
+        "showFeaturedCollection": { "type": "boolean" },
+        "showEditorsChoice": { "type": "boolean" },
+        "showTrending": { "type": "boolean" },
+        "showGamesSpotlight": { "type": "boolean" },
+        "showAiSpotlight": { "type": "boolean" },
+        "versionNumber": { "type": "integer" },
+        "publishedByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "storeName", "tagline", "themeMode", "primaryColorHex", "secondaryColorHex",
+        "gradientStartHex", "gradientEndHex", "cardCornerRadiusDp", "cardStyle",
+        "fontScaleLabel", "sectionOrder", "showHeroBanner", "showCategoriesRow",
+        "showFeaturedCollection", "showEditorsChoice", "showTrending",
+        "showGamesSpotlight", "showAiSpotlight", "versionNumber",
+        "publishedByEmail", "createdAt", "updatedAt"
+      ]
+    },
+    "UserAppBookmark": {
+      "title": "UserAppBookmark",
+      "description": "User wishlist or favorite app bookmark.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "appId": { "type": "string" },
+        "appName": { "type": "string" },
+        "packageName": { "type": "string" },
+        "iconResKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "appId", "appName", "packageName", "iconResKey", "createdAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "In-app notification for app updates, receipts, or admin notices.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["app_update", "purchase", "license", "announcement"] },
+        "targetAppId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "read", "createdAt"]
+    },
+    "DownloadRecord": {
+      "title": "DownloadRecord",
+      "description": "Verified APK download history and integrity record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "appId": { "type": "string" },
+        "appName": { "type": "string" },
+        "packageName": { "type": "string" },
+        "versionName": { "type": "string" },
+        "versionCode": { "type": "integer" },
+        "checksumSha256": { "type": "string" },
+        "integrityVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "appId", "appName", "packageName", "versionName", "versionCode", "checksumSha256", "integrityVerified", "createdAt"]
+    },
+    "PurchaseRecord": {
+      "title": "PurchaseRecord",
+      "description": "Verified purchase entitlement and receipt record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "appId": { "type": "string" },
+        "appName": { "type": "string" },
+        "pricingModel": { "type": "string", "enum": ["free", "paid", "monthly_sub", "yearly_sub"] },
+        "amountInr": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["upi", "upi_qr", "debit_card", "credit_card", "net_banking", "free_claim", "whatsapp_manual"] },
+        "gatewayProvider": { "type": "string", "enum": ["razorpay", "cashfree", "store_entitlement", "whatsapp_admin"] },
+        "gatewayOrderId": { "type": "string" },
+        "gatewayPaymentId": { "type": "string" },
+        "status": { "type": "string", "enum": ["verified", "refunded", "revoked"] },
+        "receiptNumber": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "userEmail", "appId", "appName", "pricingModel", "amountInr",
+        "paymentMethod", "gatewayProvider", "gatewayOrderId", "gatewayPaymentId",
+        "status", "receiptNumber", "createdAt", "updatedAt"
+      ]
+    },
+    "WhatsAppOrder": {
+      "title": "WhatsAppOrder",
+      "description": "Manual WhatsApp payment order requiring verified administrator approval before unlock code issuance.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "userDisplayName": { "type": "string" },
+        "appId": { "type": "string" },
+        "appName": { "type": "string" },
+        "packageName": { "type": "string" },
+        "pricingModel": { "type": "string", "enum": ["paid", "monthly_sub", "yearly_sub"] },
+        "amountInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "unlocked", "revoked"] },
+        "unlockCodeId": { "type": "string" },
+        "paymentReference": { "type": "string" },
+        "adminNote": { "type": "string" },
+        "approvedByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "userId", "userEmail", "userDisplayName", "appId", "appName", "packageName", "pricingModel", "amountInr", "status", "createdAt", "updatedAt"]
+    },
+    "UnlockCode": {
+      "title": "UnlockCode",
+      "description": "Single-use activation code bound to a specific user and application after manual admin verification.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "orderId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "appId": { "type": "string" },
+        "appName": { "type": "string" },
+        "packageName": { "type": "string" },
+        "amountInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "used", "revoked"] },
+        "issuedByEmail": { "type": "string" },
+        "usedByUid": { "type": "string" },
+        "usedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "orderId", "userId", "userEmail", "appId", "appName", "packageName", "amountInr", "status", "issuedByEmail", "createdAt", "updatedAt"]
+    },
+    "SubscriptionRecord": {
+      "title": "SubscriptionRecord",
+      "description": "Active or cancelled recurring app subscription.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "appId": { "type": "string" },
+        "appName": { "type": "string" },
+        "planType": { "type": "string", "enum": ["monthly_sub", "yearly_sub"] },
+        "amountInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "cancelled", "expired", "revoked"] },
+        "gatewaySubscriptionId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "appId", "appName", "planType", "amountInr", "status", "gatewaySubscriptionId", "createdAt", "updatedAt"]
+    },
+    "PaymentTransaction": {
+      "title": "PaymentTransaction",
+      "description": "Payment gateway transaction audit trail.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "purchaseId": { "type": "string" },
+        "appId": { "type": "string" },
+        "amountInr": { "type": "number" },
+        "gateway": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "gatewayOrderId": { "type": "string" },
+        "gatewayPaymentId": { "type": "string" },
+        "signatureVerified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["captured", "refunded", "failed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "purchaseId", "appId", "amountInr", "gateway", "paymentMethod", "gatewayOrderId", "gatewayPaymentId", "signatureVerified", "status", "createdAt"]
+    },
+    "AppLicense": {
+      "title": "AppLicense",
+      "description": "Cryptographically signed user-specific license token with offline grace period and revocation support.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "appId": { "type": "string" },
+        "packageName": { "type": "string" },
+        "purchaseId": { "type": "string" },
+        "unlockCode": { "type": "string" },
+        "licenseToken": { "type": "string" },
+        "licenseStatus": { "type": "string", "enum": ["active", "revoked", "expired"] },
+        "offlineGraceDays": { "type": "integer" },
+        "revokedReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "appId", "packageName", "purchaseId", "licenseToken", "licenseStatus", "offlineGraceDays", "createdAt", "updatedAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User-submitted report on an application or review for admin moderation.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string" },
+        "reporterEmail": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["application", "review"] },
+        "targetId": { "type": "string" },
+        "targetName": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "resolved", "dismissed"] },
+        "adminNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "reporterEmail", "targetType", "targetId", "targetName", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "RefundRequest": {
+      "title": "RefundRequest",
+      "description": "Purchase refund request processed by authorized administrators.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "purchaseId": { "type": "string" },
+        "appId": { "type": "string" },
+        "appName": { "type": "string" },
+        "amountInr": { "type": "number" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["requested", "approved", "rejected"] },
+        "processedByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "purchaseId", "appId", "appName", "amountInr", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Immutable administrative audit log entry.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string" },
+        "adminEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetCollection": { "type": "string" },
+        "targetId": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "adminEmail", "action", "targetCollection", "targetId", "summary", "createdAt"]
+    },
+    "AppMedia": {
+      "title": "AppMedia",
+      "description": "Backend-persisted compressed image asset uploaded from Admin Upload Studio.",
+      "type": "object",
+      "properties": {
+        "mediaId": { "type": "string" },
+        "slot": { "type": "string", "enum": ["icon", "cover", "banner", "feature_graphic", "screenshot"] },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp"] },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "sizeBytes": { "type": "integer" },
+        "sha256": { "type": "string" },
+        "base64Data": { "type": "string" },
+        "uploadedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mediaId", "slot", "mimeType", "width", "height", "sizeBytes", "sha256", "base64Data", "uploadedByUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/user_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles isolated to owner or authorized admins."
+    },
+    "/admin_roles/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Authorized administrator registry."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Marketplace categories."
+    },
+    "/applications/{appId}": {
+      "schema": { "$ref": "#/entities/Application" },
+      "description": "Marketplace applications."
+    },
+    "/applications/{appId}/versions/{versionId}": {
+      "schema": { "$ref": "#/entities/AppVersion" },
+      "description": "Application APK release versions."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "User ratings and reviews."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/Banner" },
+      "description": "Promotional store banners."
+    },
+    "/collections/{collectionId}": {
+      "schema": { "$ref": "#/entities/StoreCollection" },
+      "description": "Curated promotional collections."
+    },
+    "/store_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Live visual store customization settings."
+    },
+    "/store_settings/{settingId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Visual store customization version history."
+    },
+    "/users/{userId}/wishlists/{appId}": {
+      "schema": { "$ref": "#/entities/UserAppBookmark" },
+      "description": "User wishlist items."
+    },
+    "/users/{userId}/favorites/{appId}": {
+      "schema": { "$ref": "#/entities/UserAppBookmark" },
+      "description": "User favorite apps."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "User notifications."
+    },
+    "/downloads/{downloadId}": {
+      "schema": { "$ref": "#/entities/DownloadRecord" },
+      "description": "User APK download history."
+    },
+    "/purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/PurchaseRecord" },
+      "description": "Verified app purchases."
+    },
+    "/whatsapp_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/WhatsAppOrder" },
+      "description": "Manual WhatsApp payment orders awaiting or completed with admin verification."
+    },
+    "/unlock_codes/{codeId}": {
+      "schema": { "$ref": "#/entities/UnlockCode" },
+      "description": "Protected single-use activation codes bound to user and application."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/SubscriptionRecord" },
+      "description": "User app subscriptions."
+    },
+    "/payment_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/PaymentTransaction" },
+      "description": "Payment gateway transaction logs."
+    },
+    "/app_licenses/{licenseId}": {
+      "schema": { "$ref": "#/entities/AppLicense" },
+      "description": "User-specific cryptographic app licenses."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Content and review reports."
+    },
+    "/refunds/{refundId}": {
+      "schema": { "$ref": "#/entities/RefundRequest" },
+      "description": "Purchase refund requests."
+    },
+    "/admin_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminLog" },
+      "description": "Immutable administrative audit logs."
+    },
+    "/app_media/{mediaId}": {
+      "schema": { "$ref": "#/entities/AppMedia" },
+      "description": "Backend-stored compressed image assets referenced by application listings."
+    }
+  }
+}
